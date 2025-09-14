@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Downloader</title>
+    <!-- Tailwind CSS CDN for easy styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Reset & base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a202c; /* Dark background from previous version, overriding #f5f7fa */
+            color: #e2e8f0; /* Light text color from previous version, overriding #333 */
+            line-height: 1.6;
+            padding: 20px;
+            display: flex; /* Added for overall layout */
+            flex-direction: column; /* Added for overall layout */
+            align-items: center; /* Added for overall layout */
+            justify-content: center; /* Added for overall layout */
+            min-height: 100vh; /* Added for overall layout */
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: #ffffff; /* Will be overridden by Tailwind bg-gray-800 if present */
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            /* Added for consistency with previous HTML structure */
+            background-color: #2d3748; /* bg-gray-800 equivalent */
+            border: 1px solid #4a5568; /* border-gray-700 equivalent */
+            margin-bottom: 32px; /* mb-8 equivalent */
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #63b3ed; /* blue-400 equivalent */
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 3px solid #4a5568; /* border-gray-600 equivalent */
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background-color: #4a5568; /* bg-gray-700 equivalent */
+            color: #e2e8f0; /* text-gray-200 equivalent */
+        }
+
+        input[type="text"]:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5); /* Blue glow */
+        }
+
+        button {
+            background-color: #3182ce; /* blue-600 equivalent */
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* shadow-lg equivalent */
+        }
+
+        button:hover {
+            background-color: #2b6cb0; /* blue-700 equivalent */
+            transform: scale(1.05); /* hover:scale-105 equivalent */
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none; /* Disable scale on disabled */
+        }
+
+        #formats-container {
+            margin-top: 20px;
+            /* Added for consistency with previous HTML structure */
+            margin-bottom: 24px; /* mb-6 equivalent */
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #4a5568; /* border-gray-600 equivalent */
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            background-color: #4a5568; /* bg-gray-700 equivalent */
+            color: #e2e8f0; /* text-gray-200 equivalent */
+        }
+
+        select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.5); /* Blue glow */
+        }
+
+        /* Spinner styles */
+        .spinner {
+            margin: 20px auto;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3); /* Adjusted for dark theme */
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Message display */
+        #message {
+            margin-top: 15px;
+            font-size: 16px;
+            padding: 10px;
+            /* Added for consistency with previous HTML structure */
+            text-align: center;
+            font-size: 0.875rem; /* text-sm equivalent */
+            margin-top: 1rem; /* mt-4 equivalent */
+        }
+
+        #message.success {
+            color: #68d391; /* green-400 equivalent */
+        }
+
+        #message.error {
+            color: #fc8181; /* red-400 equivalent */
+        }
+
+        /* Info section styles */
+        .info-section {
+            max-width: 700px;
+            margin: 10px auto 0;
+            padding: 30px;
+            background: #ffffff; /* Will be overridden by Tailwind bg-gray-800 if present */
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            /* Added for consistency with previous HTML structure */
+            background-color: #2d3748; /* bg-gray-800 equivalent */
+            border: 1px solid #4a5568; /* border-gray-700 equivalent */
+            width: 100%; /* w-full equivalent */
+            margin-bottom: 32px; /* mb-8 equivalent */
+        }
+
+        .info-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #63b3ed; /* blue-400 equivalent */
+        }
+
+        .info-section h3 {
+            margin-top: 20px;
+            font-size: 1.4rem;
+            color: #63b3ed; /* blue-300 equivalent */
+        }
+
+        .info-section p,
+        .info-section ol,
+        .info-section ul {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #e2e8f0; /* text-gray-300 equivalent */
+        }
+
+        .info-section li {
+            margin-bottom: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container,
+            .info-section {
+                padding: 20px;
+            }
+
+            h1, .info-section h2 {
+                font-size: 1.6rem;
+            }
+        }
+        .footer {
+            background-color: #1a202c; /* bg-gray-900 equivalent */
+            border-top: 1px solid #4a5568; /* border-gray-700 equivalent */
+            padding: 20px 0;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #a0aec0; /* text-gray-400 equivalent */
+            text-align: center;
+            width: 100%; /* w-full equivalent */
+            margin-top: 32px; /* mt-8 equivalent */
+            border-radius: 8px; /* rounded-lg equivalent */
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6); /* shadow-inner equivalent */
+        }
+
+        .footer-container {
+            max-width: 700px; /* max-w-md equivalent */
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .footer p {
+            margin: 0 0 10px 0;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .footer-links a {
+            color: #a0aec0; /* text-gray-400 equivalent */
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #63b3ed; /* blue-400 equivalent */
+            text-decoration: underline;
+        }
+
+        /* Responsive: stack links on small screens */
+        @media (max-width: 600px) {
+            .footer-links {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+    <div class="container">
+        <h1 class="text-3xl font-bold text-center mb-6">YouVi Downloader</h1>
+
+        <div class="mb-4">
+            <label for="url" class="block text-sm font-bold mb-2">
+                YouTube Video URL:
+            </label>
+            <input
+                type="text"
+                id="url"
+                placeholder="Enter YouTube URL"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 mb-6">
+            <button
+                id="fetchFormatsButton"
+                class="flex-1"
+            >
+                Get Formats
+            </button>
+        </div>
+
+        <div id="formats-container" class="hidden">
+            <label for="formats-select" class="block text-sm font-bold mb-2">
+                Select Format:
+            </label>
+            <select
+                id="formats-select"
+                class="mb-4"
+            >
+                <option value="">-- Please select a format --</option>
+            </select>
+            <button
+                id="downloadSelectedFormatButton"
+                class="w-full bg-green-600 hover:bg-green-700 focus:ring-green-500 opacity-60 cursor-not-allowed"
+                disabled
+            >
+                Download Selected Format
+            </button>
+        </div>
+
+        <div id="message" class="hidden">
+            <!-- Messages (errors/success) will be displayed here -->
+        </div>
+        <div id="spinner" class="spinner" style="display:none;"></div>
+    </div>
+
+    <section class="info-section">
+        <h2 class="text-2xl font-bold mb-4">About This YouTube Video Downloader</h2>
+        <p class="mb-4">
+            This tool allows you to download YouTube videos easily by fetching available formats for your chosen video.
+            You can select the quality and format you prefer and download directly to your device.
+        </p>
+
+        <h3 class="text-xl font-semibold mb-3">How to Download YouTube Videos</h3>
+        <ol class="list-decimal list-inside mb-4">
+            <li class="mb-2">Find the YouTube video you want to download and copy its URL.</li>
+            <li class="mb-2">Paste the URL into the input box above.</li>
+            <li class="mb-2">Click "Get Formats" to fetch available download options.</li>
+            <li class="mb-2">Select your preferred format from the dropdown menu.</li>
+            <li>Click "Download Selected Format" to start the download.</li>
+        </ol>
+
+        <h3 class="text-xl font-semibold mb-3">Supported Features</h3>
+        <ul class="list-disc list-inside mb-4">
+            <li class="mb-2">Download videos in multiple formats including MP4 and MP3.</li>
+            <li class="mb-2">Choose quality options from standard to Full HD (and sometimes 4K).</li>
+            <li class="mb-2">Works on desktop and mobile devices.</li>
+            <li class="mb-2">Supports downloading YouTube Shorts and playlists.</li>
+            <li>No installation or add-ons required.</li>
+        </ul>
+
+        <h3 class="text-xl font-semibold mb-3">Safety Note</h3>
+        <p>
+            Always ensure you download content responsibly and respect copyright laws. This tool is intended for personal use and educational purposes.
+        </p>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p class="mb-4">&copy; 2025 YouVi Downloader</p>
+
+            <div class="footer-links">
+                <a href="#">Download YouTube to MP4</a>
+                <a href="#">YouTube Shorts</a>
+                <a href="#">About Us</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Link to the external JavaScript file -->
+    <script src="script.js"></script>
+</body>
+</html>
